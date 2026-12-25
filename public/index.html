@@ -307,7 +307,7 @@ input[type=range]::-moz-range-thumb{
       </button>
       <div class="vol">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-        <input type="range" id="volume" min="0" max="100" value="72" aria-label="音量">
+        <input type="range" id="volume" min="0" max="100" value="85" aria-label="音量">
       </div>
     </div>
   </section>
@@ -427,7 +427,7 @@ input[type=range]::-moz-range-thumb{
 
   /* ---------- Web Audio 八音盒合成引擎 ---------- */
   let ctx = null, master = null, bus = null, timer = null, raf = null;
-  let volume = 0.72;
+  let volume = 0.85;
   const state = {idx:0, playing:false, offset:0, startedAt:0, loop:'all'};
 
   function ensureCtx(){
@@ -436,9 +436,10 @@ input[type=range]::-moz-range-thumb{
       if(!AC) return false;
       ctx = new AC();
       master = ctx.createGain();
-      master.gain.value = volume * 0.9;
+      master.gain.value = volume * 1.15;
       const comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -14; comp.ratio.value = 3;
+      comp.threshold.value = -6; comp.knee.value = 6;
+      comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2;
       master.connect(comp); comp.connect(ctx.destination);
     }
     if(ctx.state === 'suspended') ctx.resume();
@@ -450,11 +451,11 @@ input[type=range]::-moz-range-thumb{
     const g = ctx.createGain(), g2 = ctx.createGain();
     o1.type='triangle'; o1.frequency.setValueAtTime(f,when);
     o2.type='sine'; o2.frequency.setValueAtTime(f*2,when);
-    g2.gain.value = 0.16;
+    g2.gain.value = 0.18;
     o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(busNode);
     const rel = Math.min(Math.max(dur*0.95,0.14),2.4);
     g.gain.setValueAtTime(0.0001,when);
-    g.gain.linearRampToValueAtTime(0.19,when+0.008);
+    g.gain.linearRampToValueAtTime(0.36,when+0.008);
     g.gain.exponentialRampToValueAtTime(0.0001,when+rel);
     o1.start(when); o2.start(when);
     o1.stop(when+rel+0.04); o2.stop(when+rel+0.04);
@@ -466,7 +467,7 @@ input[type=range]::-moz-range-thumb{
     o.connect(g); g.connect(busNode);
     const rel = Math.min(Math.max(dur,0.3),2.2);
     g.gain.setValueAtTime(0.0001,when);
-    g.gain.linearRampToValueAtTime(0.032,when+0.08);
+    g.gain.linearRampToValueAtTime(0.075,when+0.08);
     g.gain.exponentialRampToValueAtTime(0.0001,when+rel);
     o.start(when); o.stop(when+rel+0.04);
   }
@@ -630,11 +631,11 @@ input[type=range]::-moz-range-thumb{
   seek.addEventListener('pointerup',finishSeek);
   seek.addEventListener('change',finishSeek);
   const volInput = document.getElementById('volume');
-  volInput.style.setProperty('--pct','72%');
+  volInput.style.setProperty('--pct','85%');
   volInput.addEventListener('input',()=>{
     volume = volInput.value/100;
     volInput.style.setProperty('--pct',volInput.value+'%');
-    if(master) master.gain.value = volume*0.9;
+    if(master) master.gain.value = volume*1.15;
   });
   updateUI();
 
